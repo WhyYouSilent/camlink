@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="382" height="96" viewBox="0 0 382 96" role="img" aria-label="CamLink"><title>CamLink</title><g transform="scale(.09375)">
+ <defs>
+  <linearGradient id="case" x1=".2" y1="0" x2=".8" y2="1">
+   <stop stop-color="#1559b3"/><stop offset=".48" stop-color="#0b347d"/><stop offset="1" stop-color="#071936"/>
+  </linearGradient>
+  <linearGradient id="edge" x2=".5" y2="1">
+   <stop stop-color="#68b7ff"/><stop offset=".62" stop-color="#153977"/><stop offset="1" stop-color="#06142c"/>
+  </linearGradient>
+  <linearGradient id="ring" x2=".35" y2="1">
+   <stop stop-color="#ffffff"/><stop offset=".5" stop-color="#edfbff"/><stop offset="1" stop-color="#86d9ff"/>
+  </linearGradient>
+  <linearGradient id="link" x1=".15" y1=".1" x2=".7" y2="1">
+   <stop stop-color="#81ffef"/><stop offset=".55" stop-color="#22ddd9"/><stop offset="1" stop-color="#00b6f1"/>
+  </linearGradient>
+  <radialGradient id="glass" cx=".35" cy=".2" r=".8">
+   <stop stop-color="#77f7ff"/><stop offset=".43" stop-color="#1ebaff"/><stop offset="1" stop-color="#1762f2"/>
+  </radialGradient>
+ </defs>
+ <rect x="14" y="14" width="996" height="996" rx="238" fill="url(#case)" stroke="url(#edge)" stroke-width="16"/>
+ <path d="M629 305a275 275 0 1 0 0 414" fill="none" stroke="#041937" stroke-opacity=".55" stroke-width="121" stroke-linecap="round" transform="translate(0 19)"/>
+ <path d="M629 305a275 275 0 1 0 0 414" fill="none" stroke="url(#ring)" stroke-width="121" stroke-linecap="round"/>
+ <path d="M684 474 828 377Q870 349 870 401V623Q870 675 828 647L684 550Q630 512 684 474Z" fill="url(#link)"/>
+ <circle cx="448" cy="512" r="151" fill="#041e50"/>
+ <circle cx="448" cy="512" r="129" fill="url(#glass)"/>
+ <circle cx="448" cy="512" r="77" fill="#082257"/>
+ <circle cx="413" cy="474" r="35" fill="#fff"/>
+</g>
+<g fill="none" stroke="#101c37" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M153 31C142 17 117 23 117 48C117 73 143 79 153 65"/>
+ <path d="M191 40V71M191 54C191 32 163 32 163 54C163 76 191 76 191 54Z"/>
+ <path d="M206 40V71M206 52C206 34 228 33 228 50V71M228 52C228 34 250 33 250 50V71"/>
+ <path d="M265 25V71H290M302 40V71M317 40V71M317 52C317 34 341 33 341 50V71M355 23V71M376 40L355 59M364 51L377 71"/>
+</g>
+<circle fill="#101c37" cx="302" cy="26" r="5"/>
+</svg>

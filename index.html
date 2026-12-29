@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CamLink — веб-камера из телефона для Windows</title>
+<meta name="description" content="Подключите iPhone или Android к Windows через браузер. Локальная передача видео, звук и вывод в OBS.">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="icons" aria-hidden="true"><defs>
+<symbol id="win" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M1 4L10 2.8V11H1ZM12 2.5L23 1V11H12ZM1 13H10V21.2L1 20ZM12 13H23V23L12 21.5Z"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4Z" fill="currentColor" stroke-width="1"/></symbol>
+<symbol id="wifi" viewBox="0 0 24 24"><path d="M2 8q10-9 20 0M5 12q7-6.5 14 0M9 16q3-3 6 0"/><circle cx="12" cy="19" r="1"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+<symbol id="flip" viewBox="0 0 24 24"><path d="M12 2v20M9 6 2 17h7V6Zm6 0 7 11h-7V6Z"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="qr" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h3v3h4m-7 4h3m4 0h.1M21 14h.1"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+</defs></svg>
+<header><nav class="wrap"><a href="#home" aria-label="CamLink"><img class="brand" alt="CamLink" src="logo.svg"></a>
+<div class="links"><a href="#start">Как подключить</a><a href="#faq">Вопросы</a></div>
+<a class="button mini" href="#get">Скачать <svg><use href="#download"/></svg></a></nav></header>
+<main id="home">
+<div class="hero"><div class="wrap intro">
+<div class="words">
+<span class="tag"><i></i>CamLink 0.15.1 &nbsp;·&nbsp; Открытая бета</span>
+<h1>Веб-камера<br><em>из телефона</em></h1>
+<p>Передавайте видео с iPhone или Android на компьютер по Wi-Fi. На телефоне достаточно открыть ссылку в браузере.</p>
+<div class="actions"><a class="button primary" href="https://github.com/WhyYouSilent/camlink/releases/latest/download/CamLink-Setup.exe" download><svg><use href="#win"/></svg> Скачать для Windows</a>
+<button class="button play" id="watch"><svg><use href="#play"/></svg> Смотреть демо</button></div>
+<small>Windows x64 &nbsp;·&nbsp; <a href="https://github.com/WhyYouSilent/camlink/releases/latest/download/CamLink-Portable.zip" download>Версия без установки</a></small>
+</div>
+<figure aria-label="Иллюстрация передачи видео с телефона на компьютер">
+<div class="orbit"></div>
+<div class="desk" aria-hidden="true">
+<div class="topbar"><img src="mark.svg" alt=""><b>CamLink</b><span><i></i> В эфире</span><strong>OBS</strong><svg><use href="#gear"/></svg></div>
+<img class="scene" src="alpine.svg" alt="">
+<div class="toolbar"><svg><use href="#cam"/></svg><span>1920 × 1080</span><div>− &nbsp;&nbsp;100% &nbsp;&nbsp;+</div><svg><use href="#flip"/></svg><svg><use href="#expand"/></svg></div>
+</div>
+<div class="phone" aria-hidden="true"><div class="glass">
+<div class="island"></div><div class="topbar"><svg><use href="#cam"/></svg><b>CamLink</b><svg><use href="#wifi"/></svg></div>
+<img src="alpine.svg" alt=""><div class="state"><i></i> В эфире <span>WebRTC</span></div>
+<div class="stop">Остановить</div></div></div>
+</figure>
+</div></div>
+<section id="start" class="wrap"><h2>Подключение в три шага</h2>
+<ol>
+<li><svg><use href="#wifi"/></svg><h3>Одна сеть</h3><p>Запустите CamLink на ПК. Подключите телефон к той же домашней сети, что и компьютер.</p></li>
+<li><svg><use href="#qr"/></svg><h3>Один QR-код</h3><p>Наведите камеру на код с экрана ПК. Откройте ссылку в Safari или Chrome и разрешите доступ к камере.</p></li>
+<li><svg><use href="#cam"/></svg><h3>Вы в кадре</h3><p>Включите микрофон, если он нужен. Нажмите «Начать трансляцию» и оставьте вкладку открытой.</p></li>
+</ol></section>
+<section id="faq" class="wrap"><h2>Перед эфиром</h2>
+<div class="questions">
+<details open><summary>Как подключить Discord или Telegram?</summary><p>Для видеозвонков нужен установленный драйвер OBS Virtual Camera. Включите виртуальную камеру в CamLink и выберите OBS Virtual Camera в настройках видео приложения. Сам OBS Studio запускать не нужно. Для звука выберите отдельный микрофон.</p></details>
+<details><summary>Как передать видео и звук в OBS Studio?</summary><p>Оставьте WebRTC на телефоне. В CamLink на ПК нажмите «OBS» и скопируйте URL. Добавьте в OBS источник «Браузер», вставьте ссылку и включите управление звуком через OBS. Не публикуйте URL и QR-код.</p></details>
+<details><summary>Можно ли получить 1080p при 60 кадрах в секунду?</summary><p>Выберите на телефоне профиль «Плавно · 1080p60». Это целевые настройки. Фактическая частота зависит от камеры, браузера, нагрузки и качества сети. Проверьте её в разделе OBS на компьютере.</p></details>
+<details><summary>Куда попадает видео?</summary><p>Видео идёт по локальной сети. Облачный аккаунт и интернет для самой трансляции не нужны. Используйте доверенную частную сеть. Если браузер предупреждает о сертификате, сверьте отпечаток с данными на ПК. Если проверить его не получается, не продолжайте.</p></details>
+<details><summary>Что нужно для запуска и обновлений?</summary><p>Понадобятся Windows x64 и Microsoft Edge. Бета-сборка не имеет цифровой подписи Windows. Новую версию можно установить вручную после выхода из CamLink через трей.</p><p id="feed">В 0.15.1 обновления включены по умолчанию. Программа проверяет GitHub при запуске и раз в сутки. Проверенный выпуск установится при выходе через трей. Отключить проверку можно в меню «Обновления → Источник обновлений», сохранив пустой адрес.</p></details>
+</div></section>
+<section id="get"><div class="wrap"><div><h2>Скачать CamLink</h2><p>Версия 0.15.1 для Windows x64</p></div><div class="actions"><a class="button primary" href="https://github.com/WhyYouSilent/camlink/releases/latest/download/CamLink-Setup.exe" download><svg><use href="#win"/></svg>Установщик</a><a class="button" href="https://github.com/WhyYouSilent/camlink/releases/latest/download/CamLink-Portable.zip" download>Portable ZIP</a></div></div></section>
+</main>
+<footer class="wrap"><a href="#home"><img src="logo.svg" class="brand" alt="CamLink"></a><a href="downloads/CamLink-Deck.pdf">Презентация PDF</a><a href="downloads/CamLink-Deck.pptx" download>PowerPoint</a><a href="https://github.com/WhyYouSilent/camlink/releases/latest/download/SHA256.txt">SHA-256</a></footer>
+<dialog aria-label="Демонстрация CamLink"><button id="close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button><video controls playsinline preload="none" poster="alpine.svg" src="demo.mp4"></video><a href="demo.mp4" download>Скачать ролик MP4</a></dialog>
+<script>
+const modal=document.querySelector('dialog'),movie=modal.querySelector('video');
+if(location.protocol==='https:'){
+ const feed=document.querySelector('#feed');
+ const url=document.querySelector('a.primary').href.replace('CamLink-Setup.exe','latest.json');
+ const code=document.createElement('code');
+ code.style.overflowWrap='anywhere';code.textContent=url;
+ feed.append(' Адрес для обновлений — ',code);
+}
+document.querySelector('#watch').onclick=()=>{modal.showModal();movie.play().catch(()=>{})};
+document.querySelector('#close').onclick=()=>modal.close();
+modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
+modal.addEventListener('close',()=>movie.pause());
+</script>
+</body></html>
