@@ -25,7 +25,7 @@
 <main id="home">
 <div class="hero"><div class="wrap intro">
 <div class="words">
-<span class="tag"><i></i>CamLink 0.15.1 &nbsp;·&nbsp; Открытая бета</span>
+<span class="tag"><i></i>CamLink 0.15.2 &nbsp;·&nbsp; Открытая бета</span>
 <h1>Веб-камера<br><em>из телефона</em></h1>
 <p>Передавайте видео с iPhone или Android на компьютер по Wi-Fi. На телефоне достаточно открыть ссылку в браузере.</p>
 <div class="actions"><a class="button primary" href="https://github.com/WhyYouSilent/camlink/releases/latest/download/CamLink-Setup.exe" download><svg><use href="#win"/></svg> Скачать для Windows</a>
@@ -53,13 +53,13 @@
 </ol></section>
 <section id="faq" class="wrap"><h2>Перед эфиром</h2>
 <div class="questions">
-<details open><summary>Как подключить Discord или Telegram?</summary><p>Для видеозвонков нужен установленный драйвер OBS Virtual Camera. Включите виртуальную камеру в CamLink и выберите OBS Virtual Camera в настройках видео приложения. Сам OBS Studio запускать не нужно. Для звука выберите отдельный микрофон.</p></details>
+<details open><summary>Что исправлено в 0.15.2?</summary><p>Исправлено подключение WebRTC в сетях, где не работают локальные имена устройств. При потере подтверждения первого кадра телефон запрашивает его повторно. После трёх неудачных попыток можно заново запустить WebRTC или выбрать прямой HTTPS. После обновления сканируйте свежий QR-код из CamLink.</p></details><details><summary>Как подключить Discord или Telegram?</summary><p>Для видеозвонков нужен установленный драйвер OBS Virtual Camera. Включите виртуальную камеру в CamLink и выберите OBS Virtual Camera в настройках видео приложения. Сам OBS Studio запускать не нужно. Для звука выберите отдельный микрофон.</p></details>
 <details><summary>Как передать видео и звук в OBS Studio?</summary><p>Оставьте WebRTC на телефоне. В CamLink на ПК нажмите «OBS» и скопируйте URL. Добавьте в OBS источник «Браузер», вставьте ссылку и включите управление звуком через OBS. Не публикуйте URL и QR-код.</p></details>
 <details><summary>Можно ли получить 1080p при 60 кадрах в секунду?</summary><p>Выберите на телефоне профиль «Плавно · 1080p60». Это целевые настройки. Фактическая частота зависит от камеры, браузера, нагрузки и качества сети. Проверьте её в разделе OBS на компьютере.</p></details>
 <details><summary>Куда попадает видео?</summary><p>Видео идёт по локальной сети. Облачный аккаунт и интернет для самой трансляции не нужны. Используйте доверенную частную сеть. Если браузер предупреждает о сертификате, сверьте отпечаток с данными на ПК. Если проверить его не получается, не продолжайте.</p></details>
-<details><summary>Что нужно для запуска и обновлений?</summary><p>Понадобятся Windows x64 и Microsoft Edge. Бета-сборка не имеет цифровой подписи Windows. Новую версию можно установить вручную после выхода из CamLink через трей.</p><p id="feed">В 0.15.1 обновления включены по умолчанию. Программа проверяет GitHub при запуске и раз в сутки. Проверенный выпуск установится при выходе через трей. Отключить проверку можно в меню «Обновления → Источник обновлений», сохранив пустой адрес.</p></details>
+<details><summary>Что нужно для запуска и обновлений?</summary><p>Понадобятся Windows x64 и Microsoft Edge. Бета-сборка не имеет цифровой подписи Windows. Новую версию можно установить вручную после выхода из CamLink через трей.</p><p id="feed">В 0.15.2 обновления включены по умолчанию. Программа проверяет GitHub при запуске и раз в сутки. Проверенный выпуск установится при выходе через трей. Отключить проверку можно в меню «Обновления → Источник обновлений», сохранив пустой адрес.</p></details>
 </div></section>
-<section id="get"><div class="wrap"><div><h2>Скачать CamLink</h2><p>Версия 0.15.1 для Windows x64</p></div><div class="actions"><a class="button primary" href="https://github.com/WhyYouSilent/camlink/releases/latest/download/CamLink-Setup.exe" download><svg><use href="#win"/></svg>Установщик</a><a class="button" href="https://github.com/WhyYouSilent/camlink/releases/latest/download/CamLink-Portable.zip" download>Portable ZIP</a></div></div></section>
+<section id="get"><div class="wrap"><div><h2>Скачать CamLink</h2><p>Версия 0.15.2 для Windows x64</p></div><div class="actions"><a class="button primary" href="https://github.com/WhyYouSilent/camlink/releases/latest/download/CamLink-Setup.exe" download><svg><use href="#win"/></svg>Установщик</a><a class="button" href="https://github.com/WhyYouSilent/camlink/releases/latest/download/CamLink-Portable.zip" download>Portable ZIP</a></div></div></section>
 </main>
 <footer class="wrap"><a href="#home"><img src="logo.svg" class="brand" alt="CamLink"></a><a href="downloads/CamLink-Deck.pdf">Презентация PDF</a><a href="downloads/CamLink-Deck.pptx" download>PowerPoint</a><a href="https://github.com/WhyYouSilent/camlink/releases/latest/download/SHA256.txt">SHA-256</a></footer>
 <dialog aria-label="Демонстрация CamLink"><button id="close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button><video controls playsinline preload="none" poster="alpine.svg" src="demo.mp4"></video><a href="demo.mp4" download>Скачать ролик MP4</a></dialog>
