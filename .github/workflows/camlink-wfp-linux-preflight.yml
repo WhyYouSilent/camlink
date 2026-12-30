@@ -1,0 +1,37 @@
+name: CamLink WFP Linux capability preflight
+on:
+  push:
+    branches: [camlink-wfp-lab]
+    paths: [.github/workflows/camlink-wfp-linux-preflight.yml]
+permissions: {}
+jobs:
+  capability:
+    if: github.repository == 'WhyYouSilent/camlink' && github.ref == 'refs/heads/camlink-wfp-lab'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read capabilities and isolated namespace proof
+        shell: bash
+        env:
+          HOST_KIND: ${{ runner.environment }}
+        run: |
+          set -euo pipefail
+          [[ "$HOST_KIND" == github-hosted && "$RUNNER_OS" == Linux && "$RUNNER_ARCH" == X64 ]] || { echo UNCONFIRMED_HOST; exit 1; }
+          kvm=0; tun=0; ns=0; qemu=0
+          if [[ -c /dev/kvm ]]; then
+            if timeout 8s python3 -c 'import os,fcntl; f=os.open("/dev/kvm",os.O_RDWR|os.O_CLOEXEC); assert fcntl.ioctl(f,0xAE00,0)==12; os.close(f)' 2>/dev/null; then kvm=1
+            elif timeout 8s sudo -n python3 -c 'import os,fcntl; f=os.open("/dev/kvm",os.O_RDWR|os.O_CLOEXEC); assert fcntl.ioctl(f,0xAE00,0)==12; os.close(f)' 2>/dev/null; then kvm=1; fi
+          fi
+          [[ -c /dev/net/tun ]] && tun=1
+          if [[ "$tun" == 1 ]] && timeout 15s sudo -n unshare --net -- bash -c 'set -euo pipefail; [[ $(ip -o link show | wc -l) == 1 ]]; trap "ip link del camlink-proof >/dev/null 2>&1 || true" EXIT; ip tuntap add dev camlink-proof mode tap; ip link show dev camlink-proof >/dev/null; ip link del camlink-proof; ! ip link show dev camlink-proof >/dev/null 2>&1' >/dev/null 2>&1; then ns=1; fi
+          if command -v qemu-system-x86_64 >/dev/null && command -v qemu-img >/dev/null; then qemu=1; fi
+          ram=$(awk '/^MemAvailable:/{print int($2/1024); exit}' /proc/meminfo)
+          disk=$(df -Pm "$RUNNER_TEMP" | awk 'NR==2{print $4}')
+          cpus=$(nproc)
+          [[ "$ram" =~ ^[0-9]+$ && "$disk" =~ ^[0-9]+$ && "$cpus" =~ ^[0-9]+$ ]] || exit 1
+          printf 'KVM_API12=%s TUN=%s PRIVATE_NS_TAP=%s QEMU=%s RAM_MIB=%s DISK_MIB=%s CPU=%s\n' "$kvm" "$tun" "$ns" "$qemu" "$ram" "$disk" "$cpus"
+          if [[ "$kvm" == 1 && "$tun" == 1 && "$ns" == 1 ]] && (( ram >= 8192 && disk >= 30720 && cpus >= 4 )); then
+            [[ "$qemu" == 1 ]] && echo CAPABILITY_PASSED_QEMU_PRESENT || echo CAPABILITY_PASSED_QEMU_INSTALL_WOULD_BE_REQUIRED
+          else
+            echo UNCONFIRMED_LAB_PREREQUISITES; exit 1
+          fi
