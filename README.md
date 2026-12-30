@@ -1,64 +1,41 @@
 <div align="center">
-  <img src="mark.svg" alt="CamLink" width="96">
+  <img src="mark.svg" alt="CamLink" width="104">
   <h1>CamLink</h1>
-  <p>Камера и экран телефона на ПК.</p>
-  <p>iPhone и Android · Windows · OBS</p>
-  <p>
-    <a href="https://github.com/WhyYouSilent/camlink/releases/download/v0.15.9/CamLink-Setup.exe"><strong>Скачать 0.15.9</strong></a> &nbsp;·&nbsp;
-    <a href="https://github.com/WhyYouSilent/camlink/releases">Все версии</a> &nbsp;·&nbsp;
-    <a href="https://github.com/WhyYouSilent/camlink/issues">Обратная связь</a>
-  </p>
+  <p><strong>Камера и экран телефона на ПК.</strong></p>
+  <p>iPhone · Android · Windows · OBS</p>
+  <p><a href="https://github.com/WhyYouSilent/camlink/releases/download/v0.15.10/CamLink-Setup.exe"><strong>Скачать CamLink 0.15.10</strong></a> &nbsp;·&nbsp; <a href="https://github.com/WhyYouSilent/camlink/releases">Все версии</a> &nbsp;·&nbsp; <a href="https://github.com/WhyYouSilent/camlink/issues">Обратная связь</a></p>
 </div>
 
 ---
 
-Я сделал CamLink, чтобы не покупать отдельную веб-камеру, если под рукой уже есть телефон. Запускаешь программу на ПК, сканируешь QR-код и подключаешься через браузер. Отдельное приложение на телефоне не нужно.
+Я сделал CamLink, чтобы не покупать отдельную веб-камеру, если под рукой уже есть телефон. Подключайся через браузер по QR-коду, выводи видео в программы на Windows или открывай экран телефона прямо в CamLink.
 
-Сейчас добавляю ещё и просмотр экрана телефона. Android по USB уже проверен в тестовой сборке, версию с AirPlay для iPhone пока дорабатываю. Эти возможности ещё не входят в публичную 0.15.9.
+## Возможности
 
-## Что умеет CamLink
+| Режим | Подключение | Назначение |
+| :--- | :--- | :--- |
+| Камера телефона | HTTPS / WebRTC | Видеозвонки, OBS и предпросмотр |
+| Экран Android | USB | Просмотр и опциональное управление |
+| Экран iPhone | AirPlay | Просмотр в CamLink (экспериментально) |
 
-| Подключение | Видео |
-| :--- | :--- |
-| iPhone и Android по QR-коду | Настройка качества и ориентации |
-| WebRTC и прямой HTTPS | Отражение, масштаб и кадрирование |
-| CamLink Camera на Windows 11 | Предпросмотр, снимки и запись |
-| Поддержка OBS | Статистика передачи кадров |
+Качество, поворот, зеркало, кадрирование, запись и статистика передачи кадров — внутри приложения. Для собственной CamLink Camera нужна Windows 11 x64. Выходные форматы 720p30, 1080p30 и 1080p60; фактическое качество зависит от телефона, сети и ПК.
 
 ## Как начать
 
-1. Скачай [CamLink-Setup.exe](https://github.com/WhyYouSilent/camlink/releases/download/v0.15.9/CamLink-Setup.exe) и запусти установщик обычным способом.
-2. Подключи телефон и ПК к одной доверенной сети. Отсканируй QR-код и разреши камеру в Safari или Chrome.
-3. Включи передачу видео. После настройки CamLink Camera выбери её в Discord, OBS или другой программе. Микрофон выбирается отдельно.
+1. Скачай [CamLink-Setup.exe](https://github.com/WhyYouSilent/camlink/releases/download/v0.15.10/CamLink-Setup.exe) и запусти обычное окно установки.
+2. Для камеры подключи ПК и телефон к одной доверенной сети, отсканируй QR-код и разреши камеру в Safari или Chrome.
+3. Для экрана выбери Android по USB или экспериментальный AirPlay для iPhone внутри CamLink.
 
-Собственная виртуальная камера работает на Windows 11 x64. Доступны выходные форматы 720p30, 1080p30 и 1080p60; фактическое качество и FPS зависят от телефона, сети, ПК и принимающей программы.
+## Обновления
 
-## Версии
+С 0.15.9 установи 0.15.10 вручную. В новой версии есть проверка и загрузка подписанного установщика прямо из CamLink; реальный переход на следующую версию ещё предстоит проверить. Для обычной установки нужен только CamLink-Setup.exe. Не удаляй рабочую виртуальную камеру вручную при обновлении.
 
-| Версия | Скачать |
-| :--- | :--- |
-| **0.15.9** | [Установщик](https://github.com/WhyYouSilent/camlink/releases/download/v0.15.9/CamLink-Setup.exe) · [Релиз](https://github.com/WhyYouSilent/camlink/releases/tag/v0.15.9) |
-| 0.15.8 beta | [Релиз](https://github.com/WhyYouSilent/camlink/releases/tag/v0.15.8) |
-| 0.15.4 (OBS) | [Релиз](https://github.com/WhyYouSilent/camlink/releases/tag/v0.15.4) |
+## Совместимость
 
-<details>
-<summary>Совместимость и обновления</summary>
+AirPlay пока экспериментальный: требует доверенную локальную сеть, не работает при активной IP-переадресации, в том числе некоторых VPN/TUN. Реальная трансляция с iPhone в публичной 0.15.10 ещё не проверена. Прямой USB-захват экрана iPhone пока недоступен. Не отключай брандмауэр ради подключения.
 
-В 0.15.9 исправлен переход со старой 0.15.4 через обновлятор. Проверка и загрузка обновлений доступны; установка вручную. Совместимость с ранее настроенной собственной камерой подтверждена для нативного компонента 0.15.6. Если устанавливал новый компонент прямо в 0.15.8, пока оставайся на этой версии. Не удаляй камеру вручную при обновлении.
+[Исходники и лицензии AirPlay](airplay-source/0.15.10/README.md) · [История версий](https://github.com/WhyYouSilent/camlink/releases)
 
-Если скачал Offline ZIP, распакуй его целиком: CamLink.exe и latest.json должны лежать рядом. Это установочный комплект, не Portable. В 0.15.4 виртуальный выход работает через OBS Virtual Camera.
-
-</details>
-
-<details>
-<summary>Если не получается подключиться</summary>
-
-Проверь, что телефон и ПК в одной доверенной сети, адрес подключения и сертификат. Если WebRTC не соединяется, попробуй HTTPS. VPN и настройки сети могут влиять на подключение. Не отключай брандмауэр полностью.
-
-Скачивай сборки из Releases. Контрольные суммы находятся в SHA256.txt; подпись пакета CamLink не является подписью Windows Authenticode.
-
-</details>
-
-Если заметил баг или есть идея, напиши в [Issues](https://github.com/WhyYouSilent/camlink/issues). Укажи модель телефона, версию Windows и режим подключения. Не присылай приватные QR-коды, URL и личные кадры.
+Нашёл баг или есть идея? Напиши в [Issues](https://github.com/WhyYouSilent/camlink/issues). Не отправляй личные кадры, приватные QR-коды и ссылки подключения.
 
 <p align="center">by <a href="https://github.com/WhyYouSilent">WhyYouSilent</a></p>
