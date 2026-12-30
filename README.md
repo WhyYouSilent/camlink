@@ -3,7 +3,7 @@
   <h1>CamLink</h1>
   <p><strong>Камера и экран телефона на ПК.</strong></p>
   <p>iPhone · Android · Windows · OBS</p>
-  <p><a href="https://github.com/WhyYouSilent/camlink/releases/download/v0.15.10/CamLink-Setup.exe"><strong>Скачать CamLink 0.15.10</strong></a> &nbsp;·&nbsp; <a href="https://github.com/WhyYouSilent/camlink/releases">Все версии</a> &nbsp;·&nbsp; <a href="https://github.com/WhyYouSilent/camlink/issues">Обратная связь</a></p>
+  <p><a href="https://github.com/WhyYouSilent/camlink/releases/download/v0.15.11/CamLink-Setup.exe"><strong>Скачать CamLink 0.15.11</strong></a> &nbsp;·&nbsp; <a href="https://github.com/WhyYouSilent/camlink/releases">Все версии</a> &nbsp;·&nbsp; <a href="https://github.com/WhyYouSilent/camlink/issues">Обратная связь</a></p>
 </div>
 
 ---
@@ -22,20 +22,21 @@
 
 ## Как начать
 
-1. Скачай [CamLink-Setup.exe](https://github.com/WhyYouSilent/camlink/releases/download/v0.15.10/CamLink-Setup.exe) и запусти обычное окно установки.
+1. Скачай [CamLink-Setup.exe](https://github.com/WhyYouSilent/camlink/releases/download/v0.15.11/CamLink-Setup.exe) и запусти обычное окно установки.
 2. Для камеры подключи ПК и телефон к одной доверенной сети, отсканируй QR-код и разреши камеру в Safari или Chrome.
 3. Для экрана выбери Android по USB или экспериментальный AirPlay для iPhone внутри CamLink.
 
 ## Обновления
 
-С 0.15.9 установи 0.15.10 вручную. В новой версии есть проверка и загрузка подписанного установщика прямо из CamLink; реальный переход на следующую версию ещё предстоит проверить. Для обычной установки нужен только CamLink-Setup.exe. Не удаляй рабочую виртуальную камеру вручную при обновлении.
+С версии 0.15.9 и ниже установи актуальный CamLink вручную. Если установлена 0.15.10, открой «Обновления» в приложении и попробуй перейти на 0.15.11; переход ещё предстоит проверить на практике. Для обычной установки нужен только CamLink-Setup.exe. Не удаляй рабочую виртуальную камеру вручную при обновлении.
 
 ## Совместимость
 
-AirPlay пока экспериментальный: требует доверенную локальную сеть, не работает при активной IP-переадресации, в том числе некоторых VPN/TUN. Реальная трансляция с iPhone в публичной 0.15.10 ещё не проверена. Прямой USB-захват экрана iPhone пока недоступен. Не отключай брандмауэр ради подключения.
+AirPlay пока экспериментальный: требует доверенную локальную сеть, не работает при активной IP-переадресации, в том числе некоторых VPN/TUN. Реальная трансляция с iPhone в публичной 0.15.11 ещё не проверена. Прямой USB-захват экрана iPhone пока недоступен. Не отключай брандмауэр ради подключения.
 
-[Исходники и лицензии AirPlay](airplay-source/0.15.10/README.md) · [История версий](https://github.com/WhyYouSilent/camlink/releases)
+[Исходники и лицензии AirPlay](airplay-source/0.15.11/README.md) · [История версий](https://github.com/WhyYouSilent/camlink/releases)
 
 Нашёл баг или есть идея? Напиши в [Issues](https://github.com/WhyYouSilent/camlink/issues). Не отправляй личные кадры, приватные QR-коды и ссылки подключения.
 
 <p align="center">by <a href="https://github.com/WhyYouSilent">WhyYouSilent</a></p>
+
