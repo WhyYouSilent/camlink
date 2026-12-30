@@ -1,0 +1,50 @@
+# Isolated reviewed fixture only. No PR/untrusted fork, no production release.
+name: CamLink WFP cross-arrival disposable lab
+on:
+  workflow_dispatch:
+  push:
+    branches: [camlink-wfp-lab]
+    paths:
+      - 'wfp-cross-arrival-review/**'
+      - '.github/workflows/camlink-wfp-cross-arrival-lab.yml'
+permissions:
+  contents: read
+jobs:
+  cross-arrival:
+    if: github.repository == 'WhyYouSilent/camlink' && github.ref == 'refs/heads/camlink-wfp-lab'
+    runs-on: windows-2025
+    timeout-minutes: 10
+    env:
+      CLWFP_TWO_PEER_DISPOSABLE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify reviewed exact inputs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $r = Join-Path $env:GITHUB_WORKSPACE 'wfp-cross-arrival-review'
+          $m = Join-Path $r 'SOURCE-SHA256.txt'
+          if ((Get-FileHash -LiteralPath $m -Algorithm SHA256).Hash -cne 'F1D2B7E8388BC2742A35D980607100921B87E0C017A7F25CCF69C365FB72A29C') { throw 'MANIFEST_PIN_MISMATCH' }
+          $seen = @{}
+          foreach ($line in Get-Content -LiteralPath $m) {
+            if ($line -cnotmatch '^([A-F0-9]{64})  ([A-Za-z0-9_.-]+)$') { throw 'MANIFEST_FORMAT' }
+            $hash=$Matches[1];$name=$Matches[2]
+            if ($seen.ContainsKey($name) -or $name -in @('.','..')) { throw 'MANIFEST_NAME' }
+            $seen[$name]=$true
+            $p=Join-Path $r $name
+            if ((Get-Item -LiteralPath $p).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'MANIFEST_REPARSE' }
+            if ((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -cne $hash) { throw 'SOURCE_PIN_MISMATCH' }
+          }
+          if ($seen.Count -ne 6) { throw 'MANIFEST_COUNT' }
+      - name: Build exact isolated native fixture
+        shell: cmd
+        run: |
+          cd /d "%GITHUB_WORKSPACE%\wfp-cross-arrival-review"
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          cl /nologo /std:c++20 /EHsc /W4 /DUNICODE /D_UNICODE wfp_two_peer.cpp /Fe:wfp-two-peer.exe
+      - name: Verify actual cross-arrival classification
+        shell: pwsh
+        run: |
+          & ./wfp-cross-arrival-review/run-two-peer.ps1
