@@ -39,11 +39,32 @@ jobs:
           }
           if ($seen.Count -ne 6) { throw 'MANIFEST_COUNT' }
       - name: Build exact isolated native fixture
-        shell: cmd
+        shell: pwsh
         run: |
-          cd /d "%GITHUB_WORKSPACE%\wfp-cross-arrival-review"
-          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
-          cl /nologo /std:c++20 /EHsc /W4 /DUNICODE /D_UNICODE wfp_two_peer.cpp /Fe:wfp-two-peer.exe
+          $ErrorActionPreference = 'Stop'
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          if (-not (Test-Path -LiteralPath $vswhere -PathType Leaf)) { throw 'MSVC_DISCOVERY_UNAVAILABLE' }
+          $paths = @(& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath)
+          if ($LASTEXITCODE -ne 0 -or $paths.Count -ne 1 -or -not $paths[0].Trim()) { throw 'MSVC_NOT_PRESENT' }
+          $vs = $paths[0].Trim()
+          $vc = (Get-ChildItem -LiteralPath (Join-Path $vs 'VC\Tools\MSVC') -Directory | Where-Object { $_.Name -match '^\d+\.\d+\.\d+(\.\d+)?$' -and (Test-Path -LiteralPath (Join-Path $_.FullName 'bin\Hostx64\x64\cl.exe') -PathType Leaf) } | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1).FullName
+          $kitRoot = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10'
+          $sdk = Get-ChildItem -LiteralPath (Join-Path $kitRoot 'Include') -Directory | Where-Object { $_.Name -match '^\d+\.\d+\.\d+\.\d+$' -and (Test-Path -LiteralPath (Join-Path $_.FullName 'um\fwpmu.h') -PathType Leaf) } | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
+          if (-not $vc -or -not $sdk) { throw 'WINDOWS_SDK_OR_MSVC_NOT_PRESENT' }
+          $sdkLib = Join-Path (Join-Path $kitRoot 'Lib') $sdk.Name
+          $tool = Join-Path $vc 'bin\Hostx64\x64'
+          $includes = @((Join-Path $vc 'include'),(Join-Path $sdk.FullName 'ucrt'),(Join-Path $sdk.FullName 'shared'),(Join-Path $sdk.FullName 'um'),(Join-Path $sdk.FullName 'winrt'))
+          $libs = @((Join-Path $vc 'lib\x64'),(Join-Path $sdkLib 'ucrt\x64'),(Join-Path $sdkLib 'um\x64'))
+          foreach ($dir in $includes + $libs) { if (-not (Test-Path -LiteralPath $dir -PathType Container)) { throw 'SDK_TOOLCHAIN_TREE_INCOMPLETE' } }
+          foreach ($leaf in @('cl.exe','link.exe')) { if (-not (Test-Path -LiteralPath (Join-Path $tool $leaf) -PathType Leaf)) { throw 'MSVC_TOOLCHAIN_INCOMPLETE' } }
+          foreach ($leaf in @('fwpuclnt.lib','advapi32.lib','ole32.lib','rpcrt4.lib','ws2_32.lib','iphlpapi.lib','uuid.lib')) { if (-not (Test-Path -LiteralPath (Join-Path (Join-Path $sdkLib 'um\x64') $leaf) -PathType Leaf)) { throw 'WINDOWS_SDK_LINK_LIBRARY_MISSING' } }
+          $env:PATH = "$tool;$env:PATH"
+          $env:INCLUDE = $includes -join ';'
+          $env:LIB = $libs -join ';'
+          Set-Location -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'wfp-cross-arrival-review')
+          & (Join-Path $tool 'cl.exe') /nologo /std:c++20 /EHsc /W4 /DUNICODE /D_UNICODE wfp_two_peer.cpp /Fe:wfp-two-peer.exe /link fwpuclnt.lib advapi32.lib ole32.lib rpcrt4.lib ws2_32.lib iphlpapi.lib uuid.lib
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath 'wfp-two-peer.exe' -PathType Leaf)) { throw "CROSS_ARRIVAL_BUILD_FAILED ($LASTEXITCODE)" }
+          Write-Host ('BUILD PASS SDK ' + $sdk.Name + '; no fixture process launched')
       - name: Verify actual cross-arrival classification
         shell: pwsh
         run: |
