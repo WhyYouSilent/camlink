@@ -1,0 +1,80 @@
+name: Isolated WFP API smoke (no traffic)
+on:
+  push:
+    branches: [camlink-wfp-lab]
+    paths:
+      - '.github/workflows/wfp-api-smoke.yml'
+      - 'wfp-lab/**'
+permissions:
+  contents: read
+jobs:
+  api-smoke:
+    if: github.repository == 'WhyYouSilent/camlink' && github.ref == 'refs/heads/camlink-wfp-lab' && github.event_name == 'push'
+    runs-on: windows-2022
+    timeout-minutes: 7
+    steps:
+      - name: Require actual GitHub-hosted disposable runner
+        shell: pwsh
+        env:
+          ACTUAL_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          if ($env:ACTUAL_RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows') { throw 'Refusing non-GitHub-hosted runner' }
+          if ($env:GITHUB_REPOSITORY -cne 'WhyYouSilent/camlink' -or $env:GITHUB_REF -cne 'refs/heads/camlink-wfp-lab' -or $env:GITHUB_EVENT_NAME -cne 'push' -or $env:GITHUB_WORKFLOW_REF -cne 'WhyYouSilent/camlink/.github/workflows/wfp-api-smoke.yml@refs/heads/camlink-wfp-lab' -or $env:GITHUB_WORKFLOW_SHA -cne $env:GITHUB_SHA) { throw 'Refusing unreviewed workflow identity' }
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify source pins and build only synthetic fixture
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA) { throw 'Commit mismatch' }
+          if ((git status --porcelain)) { throw 'Unexpected checkout changes' }
+          $root = 'C:\CamLinkWfpLab'
+          if (Test-Path -LiteralPath $root) { throw 'Scratch path already exists' }
+          New-Item -ItemType Directory -Path $root | Out-Null
+          if ((Get-Item -LiteralPath $root).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Reparse path refused' }
+          $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+          & icacls.exe $root /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' ("*{0}:(OI)(CI)F" -f $sid) | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Scratch ACL setup failed' }
+          $pins = @{
+            'wfp_review.cpp' = 'D2AF9F13EA4049E74B3E76B8F9F1565145455EDB7671E159E7663FA3E873B273'
+            'receiver_fixture.cpp' = 'BAAFBBF537279A7E9C9EE39196CB9F977D0EE8F2A2FC2FAF7765F02FED827D37'
+            'wfp_api_smoke.cpp' = '9FDC2D5F5B587DEAE6230CA972E0CFF9BACFAE6E604AA52E9B37FD09A1BFF321'
+          }
+          foreach ($name in $pins.Keys) {
+            $source = Join-Path (Join-Path $env:GITHUB_WORKSPACE 'wfp-lab') $name
+            $bytes = [Text.UTF8Encoding]::new($false).GetBytes([IO.File]::ReadAllText($source).Replace("`r`n", "`n"))
+            $actual = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes))
+            if ($actual -cne $pins[$name]) { throw "Source digest mismatch: $name" }
+            [IO.File]::WriteAllBytes((Join-Path $root $name), $bytes)
+          }
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vs = (& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath).Trim()
+          if (!$vs) { throw 'MSVC not present' }
+          $vc = (Get-ChildItem (Join-Path $vs 'VC\Tools\MSVC') -Directory | Sort-Object Name -Descending | Select-Object -First 1).FullName
+          $kitRoot = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10'
+          $sdk = Get-ChildItem (Join-Path $kitRoot 'Include') -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'um\fwpmu.h') } | Sort-Object Name -Descending | Select-Object -First 1
+          if (!$vc -or !$sdk) { throw 'Windows SDK not present' }
+          $sdkLib = Join-Path (Join-Path $kitRoot 'Lib') $sdk.Name
+          $tool = Join-Path $vc 'bin\Hostx64\x64'
+          $env:PATH = "$tool;$env:PATH"
+          $env:INCLUDE = @((Join-Path $vc 'include'),(Join-Path $sdk.FullName 'ucrt'),(Join-Path $sdk.FullName 'shared'),(Join-Path $sdk.FullName 'um'),(Join-Path $sdk.FullName 'winrt')) -join ';'
+          $env:LIB = @((Join-Path $vc 'lib\x64'),(Join-Path $sdkLib 'ucrt\x64'),(Join-Path $sdkLib 'um\x64')) -join ';'
+          Set-Location -LiteralPath $root
+          & (Join-Path $tool 'cl.exe') /nologo /std:c++17 /EHsc /O2 /W4 receiver_fixture.cpp /Fe:receiver.exe
+          if ($LASTEXITCODE -ne 0) { throw 'Inert fixture build failed' }
+          $fixtureDigest = (Get-FileHash -LiteralPath 'receiver.exe').Hash
+          [IO.File]::WriteAllText((Join-Path $root 'fixture_pin.h'), ('#define CAMLINK_FIXTURE_SHA256 L"' + $fixtureDigest + '"'), [Text.UTF8Encoding]::new($false))
+          & (Join-Path $tool 'cl.exe') /nologo /std:c++17 /EHsc /O2 /W4 /D_WIN32_WINNT=0x0A00 /FI:fixture_pin.h wfp_api_smoke.cpp /Fe:api-smoke.exe /link fwpuclnt.lib advapi32.lib bcrypt.lib ole32.lib rpcrt4.lib ws2_32.lib uuid.lib
+          if ($LASTEXITCODE -ne 0) { throw 'API smoke build failed' }
+          Write-Host ('BUILD PASS SDK ' + $sdk.Name + '; no fixture process launched')
+      - name: WFP metadata and exact synthetic guard/lease/cleanup API smoke
+        shell: pwsh
+        env:
+          ACTUAL_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          if ($env:ACTUAL_RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Refusing non-GitHub-hosted runner' }
+          if ((Get-Service -Name BFE).Status -ne 'Running') { throw 'BFE unavailable; not starting service' }
+          & 'C:\CamLinkWfpLab\api-smoke.exe'
+          if ($LASTEXITCODE -ne 0) { throw "API smoke failed ($LASTEXITCODE); no production inference" }
