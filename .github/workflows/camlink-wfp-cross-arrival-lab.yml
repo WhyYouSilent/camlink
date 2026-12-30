@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 10
     env:
       CLWFP_TWO_PEER_DISPOSABLE: '1'
+      CLWFP_ALLOW_OFFICIAL_MCR_PULL: '1'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -26,7 +27,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $r = Join-Path $env:GITHUB_WORKSPACE 'wfp-cross-arrival-review'
           $m = Join-Path $r 'SOURCE-SHA256.txt'
-          if ((Get-FileHash -LiteralPath $m -Algorithm SHA256).Hash -cne 'F1D2B7E8388BC2742A35D980607100921B87E0C017A7F25CCF69C365FB72A29C') { throw 'MANIFEST_PIN_MISMATCH' }
+          if ((Get-FileHash -LiteralPath $m -Algorithm SHA256).Hash -cne 'A33B888E84A7CF3AA3EA25BF6F09F683C5413890A1052D68E6C83E2645CBC208') { throw 'MANIFEST_PIN_MISMATCH' }
           $seen = @{}
           foreach ($line in Get-Content -LiteralPath $m) {
             if ($line -cnotmatch '^([A-F0-9]{64})  ([A-Za-z0-9_.-]+)$') { throw 'MANIFEST_FORMAT' }
@@ -69,3 +70,5 @@ jobs:
         shell: pwsh
         run: |
           & ./wfp-cross-arrival-review/run-two-peer.ps1
+
+
