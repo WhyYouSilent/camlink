@@ -19,13 +19,13 @@ jobs:
           if (Test-Path -LiteralPath $work) { throw 'Unexpected pre-existing work dir' }
           New-Item -ItemType Directory -Path $work | Out-Null
           $archive = Join-Path $work 'source.zip'
-          Invoke-WebRequest -UseBasicParsing -MaximumRedirection 0 -TimeoutSec 30 -Uri 'https://raw.githubusercontent.com/WhyYouSilent/camlink/6f41c51f1727bd36e3d44d127149e09f8651cfd9/CamLink-BFE-Hosted-ReadOnly-Shape-Source.zip' -OutFile $archive
-          if ((Get-Item -LiteralPath $archive).Length -ne 15501 -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -cne '822E702E14B632922553250639E552E1332AFB7552041EB81B48A37F2ACCD8CB') { throw 'Archive pin failed' }
+          Invoke-WebRequest -UseBasicParsing -MaximumRedirection 0 -TimeoutSec 30 -Uri 'https://raw.githubusercontent.com/WhyYouSilent/camlink/bfe74dc907d53950076488130a84d88942fb4d1e/CamLink-BFE-Hosted-ReadOnly-Shape-Source-r2.zip' -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne 15498 -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -cne 'D339472D890BB75A792F4547B4D3D52AFD33F6E3370DD722228AD9C75589057A') { throw 'Archive pin failed' }
           $pins = @{
             'README-review.md' = '9500DEA90B951752A26F7077591F75E74C1EBDD912B401DE9BB58889518BC364'
             'bfe_shape_ci.cpp' = 'CE977ED1E2324F1C1B58508024DBBC9B52CF01DDA2E560AE43FC0E450B8EC1D7'
             'identity_policy.hpp' = '39FD52E949D99E12DE7083DA7BFFC1F3A4733FF5D79530224EF13A72A845FF4B'
-            'windows_bfe_audit.hpp' = '421CAF2F6B188749A1EBD9D9C0C2B81C7F5E27B7D78E7731204964A2B82D2E26'
+            'windows_bfe_audit.hpp' = 'F9FCECDBD6CF997ACB7475D810548996C4F2DE034A6DE59A6F35B06844DCBB89'
           }
           $zip = [IO.Compression.ZipFile]::OpenRead($archive)
           try {
