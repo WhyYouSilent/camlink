@@ -1,5 +1,5 @@
 # Source-only review: run only under a disposable GitHub-hosted Windows Server 2025 job.
-# No user PC, no external endpoints, no WSL enable/install, no image pull, no
+# No user PC, no product external endpoints, no WSL enable/install, one pinned official MCR pull only, no
 # opening host-wide firewall rules or changing VPN. Skip/fail on missing prerequisites.
 [CmdletBinding()]
 param([string]$Exe=(Join-Path $PSScriptRoot 'wfp-two-peer.exe'))
@@ -26,15 +26,18 @@ function Invoke-Bounded([string]$File,[string[]]$Arguments,[int]$TimeoutMs=25000
   return $stdout.Result.Replace([string][char]0,'').Trim()
  }finally{$p.Dispose()}
 }
-# Docker must be Windows engine; use only already-cached known Microsoft Server Core 2025 image,
-# pinned by immutable locally inspected ID. No pull/no host bind/no published ports.
+# Docker engine and built-in WSL2 must already exist. Never enable/install them.
 $docker=(Get-Command docker.exe -ErrorAction Stop).Source
 $wsl=(Get-Command wsl.exe -ErrorAction Stop).Source
+# Confirm local Docker named-pipe endpoint before any image retrieval. No
+# registry credentials or inherited remote Docker daemon are accepted.
+if($env:DOCKER_HOST -and $env:DOCKER_HOST -cne 'npipe:////./pipe/docker_engine'){throw 'REFUSED_REMOTE_DOCKER_HOST'}
+if($env:DOCKER_CONTEXT -and $env:DOCKER_CONTEXT -cne 'default'){throw 'REFUSED_REMOTE_DOCKER_CONTEXT'}
+if($env:DOCKER_TLS_VERIFY -or $env:DOCKER_CERT_PATH){throw 'REFUSED_DOCKER_TLS_REMOTE'}
+if((Invoke-Bounded $docker @('context','show')) -cne 'default'){throw 'REFUSED_NONDEFAULT_DOCKER_CONTEXT'}
+$context=ConvertFrom-Json (Invoke-Bounded $docker @('context','inspect','--format','{{json .}}','default'))
+if($context.Endpoints.docker.Host -cne 'npipe:////./pipe/docker_engine'){throw 'REFUSED_NONLOCAL_DOCKER_ENDPOINT'}
 if((Invoke-Bounded $docker @('info','--format','{{.OSType}}')) -cne 'windows'){throw 'UNCONFIRMED_WINDOWS_CONTAINER_ENGINE'}
-$images=@(Invoke-Bounded $docker @('image','ls','--format','{{.Repository}}:{{.Tag}}') | ForEach-Object {$_ -split '\r?\n'})
-if($images -cnotcontains 'mcr.microsoft.com/windows/servercore:ltsc2025'){throw 'UNCONFIRMED_CACHED_SERVERCORE2025'}
-$image=Invoke-Bounded $docker @('image','inspect','--format','{{.Id}}','mcr.microsoft.com/windows/servercore:ltsc2025')
-if($image -cnotmatch '^sha256:[0-9a-f]{64}$'){throw 'Invalid local image identity'}
 # Use actual existing WSL2 Ubuntu distro only; never install/convert/modify WSL.
 $distroRows=(Invoke-Bounded $wsl @('--list','--verbose')) -split '\r?\n'
 $distros=@($distroRows | ForEach-Object { if($_ -match '^\s*\*?\s*(Ubuntu(?:-[0-9.]+)?)\s+\S+\s+2\s*$'){$Matches[1]}})
@@ -52,6 +55,81 @@ if($wslDev -cnotmatch '^[A-Za-z0-9._-]{1,32}$'){throw 'UNCONFIRMED_WSL_INTERFACE
 function To-U32([string]$ip){$b=[Net.IPAddress]::Parse($ip).GetAddressBytes();return ([uint64]$b[0]*16777216+[uint64]$b[1]*65536+[uint64]$b[2]*256+[uint64]$b[3])}
 function From-U32([uint64]$v){return ('{0}.{1}.{2}.{3}' -f (($v -shr 24)-band 255),(($v -shr 16)-band 255),(($v -shr 8)-band 255),($v-band 255))}
 function Invoke-WslRoot([string[]]$ipArgs){return Invoke-Bounded $wsl (@('-d',$dist,'-u','root','--exec','ip')+$ipArgs)}
+# Fail before any registry metadata or pull unless existing WSL2 Python/NAT
+# route and exact virtual Windows gateway are proved. No WSL install/convert.
+$wslIf=@(Get-NetIPAddress -AddressFamily IPv4 -IPAddress $wslHost -ErrorAction Stop)
+if($wslIf.Count -ne 1){throw 'UNCONFIRMED_WSL_NAT_HOST'}
+$wslAdapter=Get-NetAdapter -InterfaceIndex $wslIf[0].InterfaceIndex
+if($wslAdapter.HardwareInterface -or $wslAdapter.Status -ne 'Up'){throw 'UNCONFIRMED_WSL_NAT_VNIC'}
+$natMeta=ConvertFrom-Json (Invoke-Bounded $docker @('network','inspect','--format','{{json .}}','nat'))
+if($natMeta.Name -cne 'nat' -or $natMeta.Driver -cne 'nat' -or $natMeta.Scope -cne 'local'){throw 'UNCONFIRMED_DOCKER_NAT'}
+$dockerRoot=Invoke-Bounded $docker @('info','--format','{{.DockerRootDir}}')
+$drive=[IO.Path]::GetPathRoot($dockerRoot)
+if(-not $drive -or $drive -notmatch '^[A-Za-z]:\\$'){throw 'UNCONFIRMED_DOCKER_ROOT'}
+$disk=[IO.DriveInfo]::new($drive)
+if($disk.AvailableFreeSpace -lt 12GB){throw 'INSUFFICIENT_DISPOSABLE_DISK_PRECHECK'}
+'WSL2_PYTHON_NAT_WINDOWS_DOCKER_DISK_PREFLIGHT PASS'
+# Explicit reviewed branch-only opt-in for one official immutable MCR image.
+# Official Microsoft Artifact Registry 2026-12-10:
+# https://mcr.microsoft.com/zh-cn/artifact/mar/windows/servercore/tags
+# LTSC2025 10.0.26100.34034 manifest list, immutable digest below.
+if($env:CLWFP_ALLOW_OFFICIAL_MCR_PULL -cne '1'){throw 'OFFICIAL_MCR_PULL_NOT_AUTHORIZED'}
+$repo='mcr.microsoft.com/windows/servercore'
+$listDigest='sha256:ff9b3cd907a8ad1f2634cb194f9687eee3f78698a08c39abb66e9752876f3a95'
+$expectedVersion='10.0.26100.34034'
+function Get-VerifiedMcrManifest([string]$Digest,[string]$MediaType){
+ if($Digest -cnotmatch '^sha256:[0-9a-f]{64}$' -or $MediaType -notin @('application/vnd.docker.distribution.manifest.list.v2+json','application/vnd.docker.distribution.manifest.v2+json')){throw 'REFUSED_MANIFEST_ARGUMENT'}
+ $handler=[Net.Http.HttpClientHandler]::new();$handler.AllowAutoRedirect=$false;$handler.UseDefaultCredentials=$false;$handler.UseProxy=$false
+ $client=[Net.Http.HttpClient]::new($handler);$client.Timeout=[TimeSpan]::FromSeconds(15);$client.MaxResponseContentBufferSize=131072
+ $res=$null
+ try{
+  $client.DefaultRequestHeaders.Accept.Add([Net.Http.Headers.MediaTypeWithQualityHeaderValue]::new($MediaType))
+  $url='https://mcr.microsoft.com/v2/windows/servercore/manifests/'+$Digest
+  $res=$client.GetAsync($url).GetAwaiter().GetResult()
+  if([int]$res.StatusCode -ne 200 -or $res.Content.Headers.ContentType.MediaType -cne $MediaType){throw 'UNCONFIRMED_MCR_MANIFEST_RESPONSE'}
+  $raw=$res.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult()
+  $actual='sha256:'+([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($raw))).ToLowerInvariant()
+  if($actual -cne $Digest -or $raw.Length -gt 131072){throw 'MCR_MANIFEST_DIGEST_MISMATCH'}
+  $json=ConvertFrom-Json ([Text.UTF8Encoding]::new($false,$true).GetString($raw))
+  if($json.schemaVersion -ne 2 -or $json.mediaType -cne $MediaType){throw 'MCR_MANIFEST_FORMAT'}
+  return $json
+ }finally{if($res){$res.Dispose()};$client.Dispose();$handler.Dispose()}
+}
+$list=Get-VerifiedMcrManifest $listDigest 'application/vnd.docker.distribution.manifest.list.v2+json'
+$matching=@($list.manifests|Where-Object {$_.platform.os -ceq 'windows' -and $_.platform.architecture -ceq 'amd64' -and $_.platform.'os.version' -ceq $expectedVersion})
+if($matching.Count -ne 1 -or $matching[0].digest -cnotmatch '^sha256:[0-9a-f]{64}$' -or $matching[0].mediaType -cne 'application/vnd.docker.distribution.manifest.v2+json'){throw 'UNCONFIRMED_MCR_AMD64_CHILD'}
+$child=[string]$matching[0].digest;$manifest=Get-VerifiedMcrManifest $child 'application/vnd.docker.distribution.manifest.v2+json'
+if($manifest.config.digest -cnotmatch '^sha256:[0-9a-f]{64}$' -or @($manifest.layers).Count -lt 1 -or @($manifest.layers).Count -gt 32){throw 'MCR_CHILD_MANIFEST_INVALID'}
+$compressedBytes=[uint64]0
+foreach($layer in $manifest.layers){
+ if($layer.digest -cnotmatch '^sha256:[0-9a-f]{64}$' -or [long]$layer.size -le 0 -or [long]$layer.size -gt 8GB){throw 'MCR_LAYER_INVALID'}
+ $compressedBytes += [uint64]$layer.size
+ if($compressedBytes -gt 8GB){throw 'MCR_IMAGE_SIZE_BOUND'}
+}
+$disk=[IO.DriveInfo]::new($drive)
+if($disk.AvailableFreeSpace -lt [Math]::Max(12GB,2*$compressedBytes)){throw 'INSUFFICIENT_DISPOSABLE_DISK'}
+# New empty process-local Docker client config inside disposable RUNNER_TEMP.
+# Does not touch the user's or runner's existing Docker credentials/config.
+$dockerConfig=Join-Path $env:RUNNER_TEMP ('clwfp-docker-config-'+[Guid]::NewGuid().ToString('N'))
+if(Test-Path -LiteralPath $dockerConfig){throw 'DOCKER_CONFIG_COLLISION'}
+New-Item -ItemType Directory -Path $dockerConfig -ErrorAction Stop|Out-Null
+if((Get-Item -LiteralPath $dockerConfig).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'DOCKER_CONFIG_REPARSE'}
+$env:DOCKER_CONFIG=$dockerConfig
+$env:DOCKER_HOST='npipe:////./pipe/docker_engine'
+Write-Host "MCR_PINNED_AMD64_CHILD=$child COMPRESSED_LAYER_BYTES=$compressedBytes"
+$imageRef="$repo@$child"
+# One bounded pull only, with the content address from the exact published
+# manifest. Docker verifies manifest/config/layer digests; no tag fallback.
+$cached=@(Invoke-Bounded $docker @('image','ls','--digests','--format','{{.Repository}} {{.Digest}}')|ForEach-Object {$_ -split '?
+'})
+if($cached -cnotcontains "$repo $child"){
+ Write-Host 'OFFICIAL_MCR_PINNED_PULL_START'
+ $null=Invoke-Bounded $docker @('pull','--platform','windows/amd64',$imageRef) 300000
+}
+$meta=ConvertFrom-Json (Invoke-Bounded $docker @('image','inspect','--format','{{json .}}',$imageRef))
+if($meta.Id -cne $manifest.config.digest -or $meta.Os -cne 'windows' -or $meta.Architecture -cne 'amd64' -or $meta.OsVersion -cne $expectedVersion -or @($meta.RepoDigests) -cnotcontains $imageRef){throw 'MCR_LOCAL_IMMUTABLE_IMAGE_MISMATCH'}
+$image=[string]$meta.Id
+'OFFICIAL_MCR_IMMUTABLE_IMAGE_VERIFIED'
 $aliasAdded=$false;$wslRouteAdded=$false;$hostRouteAdded=$false;$weakChanged=$false;$priorWeakReceive=$null;$priorWeakSend=$null;$passed=$false;$cleanupOk=$true
 $container='clwfp-ci-'+[Guid]::NewGuid().ToString('N');$cid=$null;$proc=$null;$rules=@()
 function Get-ExactRule([string]$name,[string]$store='PersistentStore'){
@@ -206,6 +284,9 @@ try{
 }
 if(-not $passed){throw 'UNCONFIRMED_LAB_RESULT'}
 'WFP_CROSS_ARRIVAL_NEW_FLOW PASS; NOT REAUTH, IPV6, OUTBOUND OR HOST PRODUCT ACCEPTANCE'
+
+
+
 
 
 
