@@ -1,8 +1,8 @@
 <div align="center">
   <img src="mark.svg" alt="CamLink" width="96">
   <h1>CamLink</h1>
-  <p>Камера уже в телефоне.</p>
-  <p>iPhone и Android вместо веб-камеры для Windows.</p>
+  <p>Камера и экран телефона на ПК.</p>
+  <p>iPhone и Android · Windows · OBS</p>
   <p>
     <a href="https://github.com/WhyYouSilent/camlink/releases/download/v0.15.9/CamLink-Setup.exe"><strong>Скачать 0.15.9</strong></a> &nbsp;·&nbsp;
     <a href="https://github.com/WhyYouSilent/camlink/releases">Все версии</a> &nbsp;·&nbsp;
@@ -13,6 +13,8 @@
 ---
 
 Я сделал CamLink, чтобы не покупать отдельную веб-камеру, если под рукой уже есть телефон. Запускаешь программу на ПК, сканируешь QR-код и подключаешься через браузер. Отдельное приложение на телефоне не нужно.
+
+Сейчас добавляю ещё и просмотр экрана телефона. Android по USB уже проверен в тестовой сборке, версию с AirPlay для iPhone пока дорабатываю. Эти возможности ещё не входят в публичную 0.15.9.
 
 ## Что умеет CamLink
 
