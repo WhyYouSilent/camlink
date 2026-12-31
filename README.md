@@ -2,47 +2,43 @@
   <img src="mark.svg" alt="CamLink" width="104">
   <h1>CamLink</h1>
   <p><strong>Телефон вместо веб-камеры. Экран Android на ПК.</strong></p>
-  <p>Windows · iPhone · Android · OBS</p>
-  <p><a href="https://github.com/WhyYouSilent/camlink/releases/latest/download/CamLink-Setup.exe"><strong>Скачать CamLink</strong></a> &nbsp;·&nbsp; <a href="https://whyyousilent.github.io/camlink/">Сайт</a> &nbsp;·&nbsp; <a href="https://github.com/WhyYouSilent/camlink/releases/latest">Последний релиз</a> &nbsp;·&nbsp; <a href="https://t.me/silentnotfound">Telegram</a></p>
+  <p>Windows · iPhone · Android · Discord · OBS</p>
+  <p><a href="https://github.com/WhyYouSilent/camlink/releases/latest/download/CamLink-Setup.exe"><strong>Скачать CamLink</strong></a> &nbsp;·&nbsp; <a href="https://github.com/WhyYouSilent/camlink/releases/latest">Последняя версия</a> &nbsp;·&nbsp; <a href="https://t.me/silentnotfound">Telegram</a></p>
 </div>
 
 ---
 
-Я сделал CamLink, чтобы не покупать отдельную веб-камеру, когда под рукой уже есть телефон. Можно подключить его к ПК через браузер, использовать как камеру в Discord и OBS или вывести экран Android в отдельное окно.
+Сделал CamLink для тех, кому нужна вебка на ПК, а под рукой уже есть телефон. Подключаешься по QR-коду через браузер и используешь камеру в Discord или OBS. Экран Android тоже можно вывести прямо в приложение.
 
-## Что умеет CamLink
+## Что есть сейчас
 
 | Режим | Подключение | Возможности |
 | :--- | :--- | :--- |
-| Камера iPhone и Android | HTTPS / WebRTC | Видеозвонки, OBS, предпросмотр и запись |
-| Экран Android | USB | Просмотр и опциональное управление |
+| Камера iPhone и Android | HTTPS / WebRTC | Просмотр, видеозвонки, OBS и запись |
+| Экран Android | USB | Просмотр и управление с разрешения |
 | Экран iPhone | Пока недоступен | Возможно, появится в следующих обновлениях |
 
-В приложении есть выбор качества, поворот, зеркало, кадрирование и диагностика передачи кадров. Для собственной CamLink Camera нужна Windows 11 x64. Форматы 720p30, 1080p30 и 1080p60 доступны в поддерживаемых конфигурациях; фактический FPS зависит от телефона, сети, ПК и программы, принимающей видео.
+Есть выбор качества, поворот, зеркало, кадрирование и статистика FPS. Для виртуальной CamLink Camera нужна Windows 11 x64. Форматы: 720p30, 1080p30 и 1080p60; реальный FPS зависит от телефона, сети и ПК.
 
-## Как подключиться
+## Как подключить
 
-**Камера телефона:** запусти CamLink, подключи ПК и телефон к одной доверенной сети, отсканируй свой QR-код и разреши доступ к камере в браузере.
+**Камера:** запусти CamLink, подключи ПК и телефон к одной доверенной сети, отсканируй QR-код и разреши камеру в браузере.
 
-**Экран Android:** подключи телефон по USB, разреши отладку и выбери устройство в CamLink.
+**Android:** подключи телефон по USB, разреши USB-отладку и выбери устройство в CamLink.
 
-Если WebRTC не соединяется, попробуй HTTPS. Это альтернативный способ подключения, а не обход сетевых ограничений или VPN.
+Если WebRTC не соединяется, попробуй HTTPS. VPN и другие сетевые ограничения могут мешать подключению.
 
-## Установка и обновления
+## Обновления
 
-Скачай [CamLink-Setup.exe](https://github.com/WhyYouSilent/camlink/releases/latest/download/CamLink-Setup.exe) и запусти обычное окно установки. Для обычной установки нужен только Setup.
+Сейчас актуальна [0.15.12](https://github.com/WhyYouSilent/camlink/releases/tag/v0.15.12). Если уже стоит исправленная 0.15.11, проверь обновления в трее. Переход проверил на отдельной копии обновлятора, без реальной установки. Для более ранних версий или если обновление не запускается, скачай свежий [Setup](https://github.com/WhyYouSilent/camlink/releases/latest/download/CamLink-Setup.exe). Старую рабочую виртуальную камеру вручную удалять не нужно.
 
-- Рекомендую использовать актуальный релиз. Если у тебя версия 0.15.10 или ниже, обновись вручную через установщик один раз.
-- Если скачивал раннюю сборку 0.15.11, используй исправленный Setup: номер версии не менялся. Совместимость каждого следующего перехода указана в описании релиза.
-- При обновлении не удаляй рабочую виртуальную камеру вручную.
+[История версий](https://github.com/WhyYouSilent/camlink/releases) · [Исходники и лицензии AirPlay 0.15.12](airplay-source/0.15.12/README.md) · [0.15.11](airplay-source/0.15.11/README.md)
 
-[Последняя версия](https://github.com/WhyYouSilent/camlink/releases/latest) · [История версий](https://github.com/WhyYouSilent/camlink/releases) · [Исходники и лицензии AirPlay 0.15.11](airplay-source/0.15.11/README.md)
+## Баги и идеи
 
-## Обратная связь
+Если что-то не получается, отпиши в [Issues](https://github.com/WhyYouSilent/camlink/issues) или в [Telegram](https://t.me/silentnotfound). Укажи модель телефона, версию Windows и в каком режиме возник баг. Не отправляй личные кадры, QR-коды или приватные ссылки подключения.
 
-Если что-то не работает, напиши в [Issues](https://github.com/WhyYouSilent/camlink/issues): модель телефона, версию Windows, режим подключения и что пошло не так. Не отправляй личные кадры, QR-коды и приватные ссылки подключения.
-
-Видео передаётся по локальной сети. Не отключай брандмауэр ради подключения; скачивай сборки только из официальных релизов. CamLink проверяет отдельные подписанные метаданные пакетов. Это не подпись Windows Authenticode.
+Не отключай брандмауэр ради подключения. Скачивай сборки из официальных релизов. CamLink проверяет свои подписанные файлы обновлений; это не подпись Windows Authenticode.
 
 ---
 
