@@ -1,0 +1,14 @@
+CamLink iPhone View - third-party source and licensing information (1.0.0)
+
+The native AirPlay receiver is derived from UxPlay 1.73.7 (official upstream commit df67c212a433cf6dda3676dd40c097900d24e645), licensed GNU GPL version 3. It includes upstream Playfair (GPLv3) and llhttp (MIT, copyright Fedor Indutny 2018). CamLink view-only modifications are derivative GPL source. The upstream copyright and source notices remain in the corresponding source. This maintenance-disabled separate native process is retained for CLV2 updater provenance only; its entry point exits before local IPC or network. Native iPhone screen mirroring is unavailable. No claim is made that separate-process design by itself determines licensing of the combined distribution.
+
+Bundled runtime dependencies in the native receiver: OpenSSL 4.1.1-3 (Apache 2.0), libplist 2.9.1-1 (GPL-2.0-or-later / LGPL-2.1-or-later package terms; actual library component and linked libcnary have LGPL terms), GCC libgcc and libstdc++ 16.2.0-9 (GPLv3 with GCC Runtime Library Exception; see license files), winpthreads 14.0.0.r861.g1ab7bf398-1 (MIT and BSD 3-clause). Both GCC runtimes use the same verified COPYING3 and COPYING.RUNTIME text. libplist's libcnary COPYING is byte-identical to libplist-LGPL-2.1.txt. Library author attribution is retained in libplist-AUTHORS.txt. All versions identify the official MSYS2 UCRT64 builds. GStreamer/Bonjour/MSYS are not redistributed. The Windows Media Foundation H.264 decoder is an inbox system component; the CamLink decoder adapter uses Windows APIs and does not link the GPL receiver.
+
+Upstream: https://github.com/FDH2/UxPlay/releases/tag/v1.73.7
+OpenSSL: https://www.openssl.org/
+libplist: https://github.com/libimobiledevice/libplist/releases/tag/2.9.1
+GCC: https://gcc.gnu.org/
+Winpthreads: https://www.mingw-w64.org/
+MSYS2 packaging recipes and releases: https://packages.msys2.org/
+
+Complete corresponding source for the exact distributed 1.0.0 receiver (including source and build instructions, modification patches, licenses, and exact dependency source archive links/hashes) must be made available without charge at https://github.com/WhyYouSilent/camlink/tree/main/airplay-source/1.0.0 . See SOURCE-INFO.txt for exact receiver and corresponding source ZIP SHA-256. The public source archive and README identify the exact retained dependency sources.
